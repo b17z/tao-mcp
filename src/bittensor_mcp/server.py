@@ -20,6 +20,7 @@ DEFAULT_DB_PATH = DEFAULT_DATA_DIR / "lancedb"
 
 # GitHub URL mappings for source references
 GITHUB_REPOS = {
+    # Core infrastructure
     "subtensor": {
         "url": "https://github.com/opentensor/subtensor",
         "branch": "main",
@@ -28,16 +29,38 @@ GITHUB_REPOS = {
         "url": "https://github.com/opentensor/bittensor",
         "branch": "master",
     },
-    "bits": {
-        "url": "https://github.com/opentensor/bits",
+    "btcli": {
+        "url": "https://github.com/opentensor/btcli",
         "branch": "main",
     },
+    "btwallet": {
+        "url": "https://github.com/opentensor/btwallet",
+        "branch": "main",
+    },
+    "async-substrate-interface": {
+        "url": "https://github.com/opentensor/async-substrate-interface",
+        "branch": "master",
+    },
+    # Subnet development
     "subnet-template": {
         "url": "https://github.com/opentensor/bittensor-subnet-template",
         "branch": "main",
     },
+    "validators": {
+        "url": "https://github.com/opentensor/validators",
+        "branch": "main",
+    },
+    "miners": {
+        "url": "https://github.com/opentensor/miners",
+        "branch": "main",
+    },
+    # Documentation & specs
+    "bits": {
+        "url": "https://github.com/opentensor/bits",
+        "branch": "main",
+    },
     "developer-docs": {
-        "url": "https://github.com/latent-to/developer-docs",
+        "url": "https://github.com/opentensor/developer-docs",
         "branch": "main",
     },
 }

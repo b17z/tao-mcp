@@ -11,7 +11,9 @@ logger = logging.getLogger(__name__)
 
 # Bittensor repositories to index
 BITTENSOR_REPOS = {
-    # Core blockchain
+    # ==========================================================================
+    # CORE INFRASTRUCTURE
+    # ==========================================================================
     "subtensor": {
         "url": "https://github.com/opentensor/subtensor.git",
         "branch": "main",
@@ -24,23 +26,37 @@ BITTENSOR_REPOS = {
             "node",
         ],
     },
-    # Python SDK
     "bittensor": {
         "url": "https://github.com/opentensor/bittensor.git",
         "branch": "master",
         "language": "python",
         "description": "Bittensor Python SDK",
-        "sparse_paths": None,  # Full clone - it's the main SDK
-    },
-    # Improvement proposals
-    "bits": {
-        "url": "https://github.com/opentensor/bits.git",
-        "branch": "main",
-        "language": "markdown",
-        "description": "Bittensor Improvement Tenets (BITs)",
         "sparse_paths": None,
     },
-    # Subnet template
+    "btcli": {
+        "url": "https://github.com/opentensor/btcli.git",
+        "branch": "main",
+        "language": "python",
+        "description": "Bittensor command line tool",
+        "sparse_paths": None,
+    },
+    "btwallet": {
+        "url": "https://github.com/opentensor/btwallet.git",
+        "branch": "main",
+        "language": "python",
+        "description": "Bittensor wallet library",
+        "sparse_paths": None,
+    },
+    "async-substrate-interface": {
+        "url": "https://github.com/opentensor/async-substrate-interface.git",
+        "branch": "master",
+        "language": "python",
+        "description": "Async Substrate interface for Bittensor",
+        "sparse_paths": None,
+    },
+    # ==========================================================================
+    # SUBNET DEVELOPMENT
+    # ==========================================================================
     "subnet-template": {
         "url": "https://github.com/opentensor/bittensor-subnet-template.git",
         "branch": "main",
@@ -48,12 +64,35 @@ BITTENSOR_REPOS = {
         "description": "Template for building subnets",
         "sparse_paths": None,
     },
-    # Developer docs (new location since June 2025)
-    "developer-docs": {
-        "url": "https://github.com/latent-to/developer-docs.git",
+    "validators": {
+        "url": "https://github.com/opentensor/validators.git",
+        "branch": "main",
+        "language": "python",
+        "description": "Reference validator implementations",
+        "sparse_paths": None,
+    },
+    "miners": {
+        "url": "https://github.com/opentensor/miners.git",
+        "branch": "main",
+        "language": "python",
+        "description": "Reference miner implementations",
+        "sparse_paths": None,
+    },
+    # ==========================================================================
+    # DOCUMENTATION & SPECS
+    # ==========================================================================
+    "bits": {
+        "url": "https://github.com/opentensor/bits.git",
         "branch": "main",
         "language": "markdown",
-        "description": "Developer documentation",
+        "description": "Bittensor Improvement Tenets (BITs)",
+        "sparse_paths": None,
+    },
+    "developer-docs": {
+        "url": "https://github.com/opentensor/developer-docs.git",
+        "branch": "main",
+        "language": "markdown",
+        "description": "Official developer documentation",
         "sparse_paths": None,
     },
 }
@@ -182,3 +221,62 @@ def get_template_files(template_dir: Path) -> list[Path]:
         files.extend(template_dir.glob(pattern))
 
     return files
+
+
+def get_btcli_files(btcli_dir: Path) -> list[Path]:
+    """Get btcli Python source files."""
+    if not btcli_dir.exists():
+        return []
+
+    # Main package
+    src_dir = btcli_dir / "btcli"
+    if src_dir.exists():
+        return list(src_dir.rglob("*.py"))
+
+    # Fallback to root
+    return list(btcli_dir.rglob("*.py"))
+
+
+def get_btwallet_files(wallet_dir: Path) -> list[Path]:
+    """Get btwallet Python source files."""
+    if not wallet_dir.exists():
+        return []
+
+    # Main package
+    src_dir = wallet_dir / "btwallet"
+    if src_dir.exists():
+        return list(src_dir.rglob("*.py"))
+
+    # Fallback to root
+    return list(wallet_dir.rglob("*.py"))
+
+
+def get_substrate_interface_files(interface_dir: Path) -> list[Path]:
+    """Get async-substrate-interface Python source files."""
+    if not interface_dir.exists():
+        return []
+
+    # Look for common package names
+    for pkg_name in ["async_substrate_interface", "substrateinterface", "src"]:
+        pkg_dir = interface_dir / pkg_name
+        if pkg_dir.exists():
+            return list(pkg_dir.rglob("*.py"))
+
+    # Fallback to all Python files
+    return list(interface_dir.rglob("*.py"))
+
+
+def get_validators_files(validators_dir: Path) -> list[Path]:
+    """Get validator implementation Python files."""
+    if not validators_dir.exists():
+        return []
+
+    return list(validators_dir.rglob("*.py"))
+
+
+def get_miners_files(miners_dir: Path) -> list[Path]:
+    """Get miner implementation Python files."""
+    if not miners_dir.exists():
+        return []
+
+    return list(miners_dir.rglob("*.py"))
