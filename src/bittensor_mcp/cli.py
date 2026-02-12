@@ -9,14 +9,37 @@ from .indexer.downloader import (
     BITTENSOR_REPOS,
     download_repos,
     get_bits_files,
+    get_btcli_files,
+    get_btwallet_files,
     get_docs_files,
+    get_miners_files,
     get_sdk_files,
+    get_substrate_interface_files,
     get_subtensor_files,
     get_template_files,
+    get_validators_files,
 )
 from .indexer.embedder import BittensorSearcher, embed_and_store
 
 DEFAULT_DATA_DIR = Path.home() / ".bittensor-mcp"
+
+
+def _collect_all_files(data_path: Path) -> dict[str, list[Path]]:
+    """Collect files from all repositories."""
+    return {
+        "subtensor": get_subtensor_files(data_path / "subtensor"),
+        "bittensor": get_sdk_files(data_path / "bittensor"),
+        "btcli": get_btcli_files(data_path / "btcli"),
+        "btwallet": get_btwallet_files(data_path / "btwallet"),
+        "async-substrate-interface": get_substrate_interface_files(
+            data_path / "async-substrate-interface"
+        ),
+        "subnet-template": get_template_files(data_path / "subnet-template"),
+        "validators": get_validators_files(data_path / "validators"),
+        "miners": get_miners_files(data_path / "miners"),
+        "bits": get_bits_files(data_path / "bits"),
+        "developer-docs": get_docs_files(data_path / "developer-docs"),
+    }
 
 
 @click.group()
@@ -26,7 +49,9 @@ def main():
 
 
 @main.command()
-@click.option("--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory")
+@click.option(
+    "--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory"
+)
 @click.option("--force", is_flag=True, help="Force re-download")
 @click.option("--repo", multiple=True, help="Specific repos to download (default: all)")
 def download(data_dir: str, force: bool, repo: tuple):
@@ -43,7 +68,9 @@ def download(data_dir: str, force: bool, repo: tuple):
 
 
 @main.command()
-@click.option("--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory")
+@click.option(
+    "--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory"
+)
 @click.option("--chunk-size", default=1000, help="Chunk size in characters")
 @click.option("--chunk-overlap", default=200, help="Chunk overlap in characters")
 def index(data_dir: str, chunk_size: int, chunk_overlap: int):
@@ -52,37 +79,38 @@ def index(data_dir: str, chunk_size: int, chunk_overlap: int):
     db_path = data_path / "lancedb"
 
     click.echo("Collecting files...")
+    all_files = _collect_all_files(data_path)
 
-    # Collect files from each repo
-    subtensor_dir = data_path / "subtensor"
-    sdk_dir = data_path / "bittensor"
-    bits_dir = data_path / "bits"
-    docs_dir = data_path / "developer-docs"
-    template_dir = data_path / "subnet-template"
+    # Display file counts
+    click.echo("\nFiles found:")
+    total_files = 0
+    for repo_name, files in all_files.items():
+        if files:
+            click.echo(f"  {repo_name}: {len(files)} files")
+            total_files += len(files)
 
-    subtensor_files = get_subtensor_files(subtensor_dir) if subtensor_dir.exists() else []
-    sdk_files = get_sdk_files(sdk_dir) if sdk_dir.exists() else []
-    bits_files = get_bits_files(bits_dir) if bits_dir.exists() else []
-    docs_files = get_docs_files(docs_dir) if docs_dir.exists() else []
-    template_files = get_template_files(template_dir) if template_dir.exists() else []
-
-    click.echo(f"  Subtensor (Rust): {len(subtensor_files)} files")
-    click.echo(f"  SDK (Python): {len(sdk_files)} files")
-    click.echo(f"  BITs: {len(bits_files)} files")
-    click.echo(f"  Docs: {len(docs_files)} files")
-    click.echo(f"  Template: {len(template_files)} files")
-
-    if not any([subtensor_files, sdk_files, bits_files, docs_files, template_files]):
+    if total_files == 0:
         click.echo("Error: No files found. Run 'download' first.")
         raise click.Abort()
 
+    click.echo(f"\nTotal: {total_files} files")
+
     click.echo("\nChunking documents...")
     chunks = chunk_documents(
-        subtensor_files=subtensor_files,
-        sdk_files=sdk_files,
-        bits_files=bits_files,
-        docs_files=docs_files,
-        template_files=template_files,
+        subtensor_files=all_files["subtensor"],
+        sdk_files=(
+            all_files["bittensor"]
+            + all_files["btcli"]
+            + all_files["btwallet"]
+            + all_files["async-substrate-interface"]
+        ),
+        bits_files=all_files["bits"],
+        docs_files=all_files["developer-docs"],
+        template_files=(
+            all_files["subnet-template"]
+            + all_files["validators"]
+            + all_files["miners"]
+        ),
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         base_path=data_path,
@@ -95,7 +123,9 @@ def index(data_dir: str, chunk_size: int, chunk_overlap: int):
 
 
 @main.command()
-@click.option("--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory")
+@click.option(
+    "--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory"
+)
 @click.option("--force", is_flag=True, help="Force re-download")
 def build(data_dir: str, force: bool):
     """Full build: download and index."""
@@ -108,32 +138,28 @@ def build(data_dir: str, force: bool):
 
     # Collect files
     click.echo("\n=== Collecting files ===")
-    subtensor_dir = data_path / "subtensor"
-    sdk_dir = data_path / "bittensor"
-    bits_dir = data_path / "bits"
-    docs_dir = data_path / "developer-docs"
-    template_dir = data_path / "subnet-template"
+    all_files = _collect_all_files(data_path)
 
-    subtensor_files = get_subtensor_files(subtensor_dir) if subtensor_dir.exists() else []
-    sdk_files = get_sdk_files(sdk_dir) if sdk_dir.exists() else []
-    bits_files = get_bits_files(bits_dir) if bits_dir.exists() else []
-    docs_files = get_docs_files(docs_dir) if docs_dir.exists() else []
-    template_files = get_template_files(template_dir) if template_dir.exists() else []
-
-    total_files = (
-        len(subtensor_files) + len(sdk_files) + len(bits_files)
-        + len(docs_files) + len(template_files)
-    )
-    click.echo(f"Found {total_files} files")
+    total_files = sum(len(files) for files in all_files.values())
+    click.echo(f"Found {total_files} files across {len(BITTENSOR_REPOS)} repos")
 
     # Chunk
     click.echo("\n=== Chunking documents ===")
     chunks = chunk_documents(
-        subtensor_files=subtensor_files,
-        sdk_files=sdk_files,
-        bits_files=bits_files,
-        docs_files=docs_files,
-        template_files=template_files,
+        subtensor_files=all_files["subtensor"],
+        sdk_files=(
+            all_files["bittensor"]
+            + all_files["btcli"]
+            + all_files["btwallet"]
+            + all_files["async-substrate-interface"]
+        ),
+        bits_files=all_files["bits"],
+        docs_files=all_files["developer-docs"],
+        template_files=(
+            all_files["subnet-template"]
+            + all_files["validators"]
+            + all_files["miners"]
+        ),
         base_path=data_path,
     )
     click.echo(f"Created {len(chunks)} chunks")
@@ -149,7 +175,9 @@ def build(data_dir: str, force: bool):
 
 @main.command()
 @click.argument("query")
-@click.option("--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory")
+@click.option(
+    "--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory"
+)
 @click.option("--limit", default=5, help="Max results")
 def search(query: str, data_dir: str, limit: int):
     """Search the indexed content."""
@@ -175,7 +203,9 @@ def search(query: str, data_dir: str, limit: int):
 
 
 @main.command()
-@click.option("--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory")
+@click.option(
+    "--data-dir", type=click.Path(), default=str(DEFAULT_DATA_DIR), help="Data directory"
+)
 def status(data_dir: str):
     """Show index status."""
     data_path = Path(data_dir)
