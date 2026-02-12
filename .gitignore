@@ -1,0 +1,111 @@
+# ============================================================================
+# SECRETS & SENSITIVE FILES (NEVER COMMIT)
+# ============================================================================
+
+# Environment files
+.env
+.env.*
+*.env
+!.env.example
+.envrc
+.envrc.*
+*.local
+
+# Private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+*.gpg
+*.asc
+
+# Credentials
+credentials.json
+secrets.json
+service-account*.json
+*-keyfile.json
+*.secret
+*.credentials
+
+# Cloud configs
+.aws/
+.gcloud/
+.azure/
+
+# Paranoid patterns (defense-in-depth)
+*secret*
+*SECRET*
+*password*
+*PASSWORD*
+*credential*
+*CREDENTIAL*
+*_private.*
+*.private.*
+
+# ============================================================================
+# PYTHON
+# ============================================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# ============================================================================
+# TESTING & TYPE CHECKING
+# ============================================================================
+
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.pytype/
+.ruff_cache/
+
+# ============================================================================
+# IDE & EDITORS
+# ============================================================================
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# ============================================================================
+# PROJECT-SPECIFIC
+# ============================================================================
+
+# Data directories (user-specific, contain downloaded repos)
+~/.bittensor-mcp/
