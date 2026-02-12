@@ -11,10 +11,15 @@ from bittensor_mcp.indexer.downloader import (
     RepoConfig,
     download_repos,
     get_bits_files,
+    get_btcli_files,
+    get_btwallet_files,
     get_docs_files,
+    get_miners_files,
     get_sdk_files,
+    get_substrate_interface_files,
     get_subtensor_files,
     get_template_files,
+    get_validators_files,
 )
 
 
@@ -23,7 +28,21 @@ class TestBittensorRepos:
 
     def test_required_repos_present(self):
         """Should have all required repositories configured."""
-        required = ["subtensor", "bittensor", "bits", "subnet-template", "developer-docs"]
+        required = [
+            # Core infrastructure
+            "subtensor",
+            "bittensor",
+            "btcli",
+            "btwallet",
+            "async-substrate-interface",
+            # Subnet development
+            "subnet-template",
+            "validators",
+            "miners",
+            # Documentation
+            "bits",
+            "developer-docs",
+        ]
         for repo in required:
             assert repo in BITTENSOR_REPOS
 
@@ -256,3 +275,113 @@ class TestGetTemplateFiles:
             files = get_template_files(template_dir)
 
             assert len(files) == 2
+
+
+class TestGetBtcliFiles:
+    """Tests for get_btcli_files function."""
+
+    def test_finds_btcli_package(self):
+        """Should find Python files in btcli package."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            btcli_dir = Path(tmpdir)
+            pkg_dir = btcli_dir / "btcli"
+            pkg_dir.mkdir()
+            (pkg_dir / "__init__.py").write_text("")
+            (pkg_dir / "cli.py").write_text("# CLI")
+
+            files = get_btcli_files(btcli_dir)
+
+            assert len(files) == 2
+
+    def test_handles_missing_dir(self):
+        """Should return empty list if directory doesn't exist."""
+        files = get_btcli_files(Path("/nonexistent"))
+        assert files == []
+
+
+class TestGetBtwalletFiles:
+    """Tests for get_btwallet_files function."""
+
+    def test_finds_wallet_package(self):
+        """Should find Python files in btwallet package."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            wallet_dir = Path(tmpdir)
+            pkg_dir = wallet_dir / "btwallet"
+            pkg_dir.mkdir()
+            (pkg_dir / "__init__.py").write_text("")
+            (pkg_dir / "wallet.py").write_text("# Wallet")
+
+            files = get_btwallet_files(wallet_dir)
+
+            assert len(files) == 2
+
+    def test_handles_missing_dir(self):
+        """Should return empty list if directory doesn't exist."""
+        files = get_btwallet_files(Path("/nonexistent"))
+        assert files == []
+
+
+class TestGetSubstrateInterfaceFiles:
+    """Tests for get_substrate_interface_files function."""
+
+    def test_finds_interface_package(self):
+        """Should find Python files in substrate interface package."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            interface_dir = Path(tmpdir)
+            pkg_dir = interface_dir / "async_substrate_interface"
+            pkg_dir.mkdir()
+            (pkg_dir / "__init__.py").write_text("")
+            (pkg_dir / "base.py").write_text("# Base")
+
+            files = get_substrate_interface_files(interface_dir)
+
+            assert len(files) == 2
+
+    def test_handles_missing_dir(self):
+        """Should return empty list if directory doesn't exist."""
+        files = get_substrate_interface_files(Path("/nonexistent"))
+        assert files == []
+
+
+class TestGetValidatorsFiles:
+    """Tests for get_validators_files function."""
+
+    def test_finds_validator_files(self):
+        """Should find Python files recursively."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            validators_dir = Path(tmpdir)
+            (validators_dir / "validator.py").write_text("# Validator")
+            subdir = validators_dir / "neurons"
+            subdir.mkdir()
+            (subdir / "base.py").write_text("# Base")
+
+            files = get_validators_files(validators_dir)
+
+            assert len(files) == 2
+
+    def test_handles_missing_dir(self):
+        """Should return empty list if directory doesn't exist."""
+        files = get_validators_files(Path("/nonexistent"))
+        assert files == []
+
+
+class TestGetMinersFiles:
+    """Tests for get_miners_files function."""
+
+    def test_finds_miner_files(self):
+        """Should find Python files recursively."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            miners_dir = Path(tmpdir)
+            (miners_dir / "miner.py").write_text("# Miner")
+            subdir = miners_dir / "neurons"
+            subdir.mkdir()
+            (subdir / "base.py").write_text("# Base")
+
+            files = get_miners_files(miners_dir)
+
+            assert len(files) == 2
+
+    def test_handles_missing_dir(self):
+        """Should return empty list if directory doesn't exist."""
+        files = get_miners_files(Path("/nonexistent"))
+        assert files == []
